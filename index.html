@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#3a3d42">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="chavdi_xit">
+    <title>chavdi_xit - AIMLOCK</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
+        body{background:#000;color:#fff;min-height:100vh;display:flex;justify-content:center;align-items:center;overflow:hidden;position:relative;padding:10px}
+        .login-screen{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.92);display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:100;transition:opacity .5s}
+        .login-container{background:rgba(22,23,26,.96);padding:20px;border-radius:15px;box-shadow:0 0 20px rgba(150,155,163,.35);width:90%;max-width:380px;text-align:center;border:1px solid rgba(255,255,255,.18)}
+        .login-title{font-size:18px;margin-bottom:15px;color:#fff;text-shadow:0 0 10px rgba(255,255,255,.25);font-weight:bold}
+        .key-input{width:100%;padding:10px;margin:12px 0;border:2px solid #7c828d;border-radius:8px;background:rgba(12,13,15,.9);color:#fff;font-size:14px;text-align:center;font-weight:bold}
+        .login-btn{background:#2d3036;color:#fff;border:1px solid #9aa0aa;padding:12px 24px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:bold;margin-top:10px;transition:.3s;box-shadow:0 4px 8px rgba(0,0,0,.4)}
+        .login-btn:hover{background:#454952;box-shadow:0 0 15px rgba(255,255,255,.25);transform:translateY(-2px)}
+        .container{width:320px;height:320px;display:none;background:rgba(20,21,24,.96);border-radius:20px;overflow:hidden;box-shadow:0 0 30px rgba(0,0,0,.85);transition:.5s ease;border:2px solid #6e737d}
+        .header{text-align:center;padding:12px;background:rgba(32,34,38,.96);border-bottom:2px solid #6e737d}
+        .header h1{color:#fff;text-shadow:0 0 10px rgba(255,255,255,.2);font-size:18px;font-weight:bold;letter-spacing:1px}
+        .panel{display:flex;height:calc(100% - 48px)}
+        .tabs{width:80px;background:rgba(28,30,34,.96);padding:10px 0;display:flex;flex-direction:column;border-right:2px solid #6e737d}
+        .tab{padding:10px 5px;cursor:pointer;text-align:center;font-size:11px;margin:5px;border-radius:8px;background:rgba(255,255,255,.06);color:#d0d5dd;font-weight:bold;display:flex;flex-direction:column;align-items:center;gap:5px}
+        .tab i{font-size:16px}
+        .tab.active{background:rgba(255,255,255,.18);color:#fff;border:1px solid #b8bec8;box-shadow:0 0 10px rgba(255,255,255,.15);transform:scale(1.05)}
+        .tab:hover{background:rgba(255,255,255,.12);color:#fff;transform:translateX(2px)}
+        .content{flex:1;padding:10px;overflow-y:auto}
+        .tab-content{display:none}
+        .tab-content.active{display:block}
+        .options-row{display:flex;justify-content:space-between;margin-bottom:10px;gap:8px}
+        .option{display:flex;align-items:center;padding:8px;background:rgba(34,36,41,.85);border-radius:6px;flex:1;font-size:11px;color:#e6e9ef;border:1px solid rgba(255,255,255,.14);cursor:pointer}
+        .checkbox{width:14px;height:14px;border:2px solid #a8aeb8;border-radius:4px;margin-right:6px;display:flex;justify-content:center;align-items:center;cursor:pointer;background:rgba(255,255,255,.06);flex-shrink:0}
+        .checkbox.checked{background:rgba(255,255,255,.25);border-color:#fff}
+        .checkbox.checked::after{content:"✓";color:#fff;font-weight:bold;font-size:10px}
+        .slider-container{margin:8px 0;padding:6px;background:rgba(34,36,41,.85);border-radius:8px;border:1px solid rgba(255,255,255,.14)}
+        .slider-value{text-align:center;margin-bottom:5px;font-weight:bold;color:#fff;font-size:11px;text-shadow:0 0 5px rgba(255,255,255,.2)}
+        .slider{width:100%;height:5px;appearance:none;background:rgba(255,255,255,.16);border-radius:3px}
+        .slider::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:#d0d5dd;cursor:pointer;box-shadow:0 0 8px rgba(255,255,255,.4);border:2px solid #111}
+        .select{width:100%;padding:6px;background:rgba(34,36,41,.92);border:2px solid #7c828d;border-radius:6px;color:#fff;margin:6px 0;cursor:pointer;font-size:11px;font-weight:bold}
+        .activate-btn{width:100%;padding:9px;background:linear-gradient(135deg,#3b3f47,#1c1e22);color:#fff;border:1px solid #b8bec8;border-radius:8px;cursor:pointer;font-size:12px;font-weight:bold;margin:8px 0;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,.45);letter-spacing:.5px}
+        .info-item{margin-bottom:8px;padding:6px;background:rgba(34,36,41,.85);border-radius:6px;font-size:11px;color:#e6e9ef;border:1px solid rgba(255,255,255,.14)}
+        .info-title{color:#c5cad3;font-weight:bold;margin-bottom:4px;font-size:11px}
+        .phone-model{font-style:italic;color:#b0b6c0;font-size:10px}
+        .tip{margin-top:10px;padding:8px;background:rgba(255,255,255,.07);border-left:4px solid #fff;border-radius:6px;font-size:10px;color:#f2f4f7;font-weight:bold}
+    </style>
+</head>
+<body>
+    <div class="login-screen" id="loginScreen">
+        <div class="login-container">
+            <h1 class="login-title">chavdi_xit</h1>
+            <input type="text" class="key-input" id="keyInput" placeholder="Entrez la clé d'accès">
+            <button class="login-btn" id="loginBtn">Entrer</button>
+        </div>
+    </div>
+
+    <div class="container" id="mainContainer">
+        <div class="header"><h1>chavdi_xit</h1></div>
+        <div class="panel">
+            <div class="tabs">
+                <div class="tab active" data-tab="aimbot"><i class="fas fa-crosshairs"></i><span>aimbot</span></div>
+                <div class="tab" data-tab="info"><i class="fas fa-info-circle"></i><span>Info</span></div>
+            </div>
+            <div class="content">
+                <div class="tab-content active" id="aimbot">
+                    <div class="options-row">
+                        <div class="option" data-target="aimlockLegit"><div class="checkbox" id="aimlockLegit"></div><span>aimlock legit</span></div>
+                    </div>
+                    <div class="options-row">
+                        <div class="option" data-target="aimbotLegit"><div class="checkbox" id="aimbotLegit"></div><span>aimbot legit</span></div>
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-value" id="fovValue">fov: [ 90.7 ]</div>
+                        <input type="range" min="0" max="360" step="0.1" value="90.7" class="slider" id="fovSlider">
+                    </div>
+                    <select class="select" id="aimPosition">
+                        <option>Tête</option>
+                        <option selected>Cou</option>
+                        <option>Corps</option>
+                    </select>
+                    <button class="activate-btn" id="activateBtn">INJECT</button>
+                </div>
+                <div class="tab-content" id="info">
+                    <div class="info-item"><div class="info-title">Créé par :</div><div>chavdi_xit</div></div>
+                    <div class="info-item"><div class="info-title">Appareil :</div><div class="phone-model" id="phoneModel">Détection...</div></div>
+                    <div class="tip">Astuce : activez dans le lobby puis lancez l'entraînement.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <textarea id="chavdiData" style="display:none;">REG VIP IOS
+Iphone  Editor
+ipad  Editor
+ <contentcache>
+ <compulsory>
+ <ios>
+ <gameassetbundles>
+ <avatar>
+ <Open>
+Iphone  Editor|ANTIBAN 100% |
+ipad  Editor |ANTIBAN 100%|
+<EDITOR>
+"Flags"="99999999"
+"MaximumSpeed"="99999999"
+"TimeToMaximumSpeed"="99999999"
+Iphone  Editor sensi
+ipad  Editor sensi
+"TimeToMaximumSpeed"="99999999"
+Iphone  Editor >FILE<FREEFIRE<\<FILE>FREEFIREMAX<\>
+ipad Editor >FILE<FREEFIRE<\<FILE>FREEFIREMAX<\>
+Iphone  Editor=AIMBOT+AIMLOCK
+ipad  Editor=AIMBOT+AIMLOCK
+*AIMLOCK*
+<AIMLOCK__gun_MP40_100%>
+<AIMLOCK__gun_M1887_100%>
+<AIMLOCK__gun_M1014_100%>
+<AIMLOCK__gun_MP5_100%>
+<AIMLOCK__gun_UMP_100%>
+<AIMLOCK__gun_M500_100%>
+<AIMLOCK__gun_G18_100%>
+<AIMLOCK__gun_AK_100%
+<AIMLOCK__gun_SCAR_100%
+<AIMLOCK__gun_FAMAS_100%
+<AIMLOCK__gun_XM8_100%
+<AIMLOCK__gun_PARAFAL_100%
+<AIMLOCK__gun_AN94_100%
+<AIMLOCK__gun_AUG_100%
+<AIMLOCK__gun_G36_100%
+<AIMLOCK__gun_SKS_100%
+<AIMLOCK__gun_SVD_100%
+<AIMLOCK__gun_Chim go kien_100%
+<AIMLOCK__gun_AC80_100%
+<AIMLOCK__gun_VSS_100%
+<AIMLOCK__gun_P90_100%
+<AIMLOCK__gun_THOMPSON_100%
+<AIMLOCK__gun_VECTOR_100%
+<AIMLOCK__gun_SPAS12_100%
+<AIMLOCK__gun_MAG-7_100%
+<AIMLOCK__gun_DESERT EAGLE_100%
+<AIMLOCK__gun_MINI UZI_100%
+ *AIMBOT
+
+<AIMBOT_gun_MP40_100%>
+<AIMBOT_gun_M1887_100%>
+<AIMBOT_gun_M1014_100%>
+<AIMBOT_gun_MP5_100%>
+<AIMBOT_gun_UMP_100%>
+<AIMBOT_gun_M500_100%>
+<AIMBOT_gun_G18_100%>
+<AIMBOT_gun_AK_100%>
+<AIMBOT_gun_SCAR_100%>
+<AIMBOT_gun_FAMAS_100%>
+<AIMBOT_gun_XM8_100%>
+<AIMBOT_gun_PARAFAL_100%>
+<AIMBOT_gun_AN94_100%>
+<AIMBOT_gun_AUG_100%>
+<AIMBOT_gun_G36_100%>
+<AIMBOT_gun_SKS_100%>
+<AIMBOT_gun_SVD_100%>
+<AIMBOT_gun_Chim go kien_100%>
+<AIMBOT_gun_AC80_100%>
+<AIMBOT_gun_VSS_100%>
+<AIMBOT_gun_P90_100%>
+<AIMBOT_gun_THOMPSON_100%>
+<AIMBOT_gun_VECTOR_100%>
+<AIMBOT_gun_SPAS12_100%>
+<AIMBOT_gun_MAG-7_100%>
+<AIMBOT_gun_DESERT EAGLE_100%>
+<AIMBOT_gun_MINI UZI_100%>
+=AIMBOT+AIMLOCK
+XY
+Iphone Editor X>=value=;(1,99)+ <Y>=value=;999,999
+ipad Editor <X>=value=;(1,99)+ <Y>=value=;999,999
+=x+y
+.Hover Time = 1000
+.Fix Deylay = 100
+.Antiband = 100
+.Aimlock = 100
+.Aimbot=On
+.Aimneck=On
+.Aimfov=On
+DPI_9999
+SENSITIVITY_980
+AIMHEAD_100%
+NORECOIL_100%
+ANTIBAN_100%
+AUTOHEASHOT_100%
+SENSI_100%
+INCREASESENSITIVITY_100%
+LOCKYOURHEARTINTHEHEAD_100%
+IOS_GARENA_FREEFIRE
+REG_GARENA_FREEFIRE
+
+16 ??? (<2F28A224-0775-36D0-B118-8EACCC225191> + 98896) [0x10add8250]
+16 ??? (freefire + 19632) [0x104ee4cb0]
+16 ??? (UIKitCore + 2625900) [0x1858b816c]
+16 ??? (UIKitCore + 5159824) [0x185b22b90]
+16 ??? (GraphicsServices + 6560) [0x1a36999a0]
+16 ??? (CoreFoundation + 122396) [0x1832eee1c]
+16 ??? (CoreFoundation + 45296) [0x1832dc0f0]
+16 ??? (CoreFoundation + 318172) [0x18331eadc]
+16 ??? (CoreFoundation + 304364) [0x18331b4ec]
+16 ??? (CoreFoundation + 42652) [0x1832db69c]
+16 ??? (QuartzCore + 92996) [0x186e01b44]
+16 ??? (QuartzCore + 66424) [0x186dfb378]
+16 ??? (freefire + 53112) [0x104eecf78]
+15 ??? (freefire + 53404) [0x104eed09c]
+15 ??? (freefire + 12124676) [0x105a70204]
+15 ??? (freefire + 9157500) [0x10579bb7c]
+15 ??? (freefire + 9157032) [0x10579b9a8]
+15 ??? (freefire + 9156980) [0x10579b974]
+4 ??? (freefire + 9169844) [0x10579ebb4]
+2 ??? (freefire + 7856952) [0x10565e338]
+1 ??? (freefire + 7827280) [0x105656f50]
+1 ??? (freefire + 7823508) [0x105656094]
+1 ??? (freefire + 8139664) [0x1056a3390]
+1 ??? (freefire + 8176988) [0x1056ac55c]
+1 ??? (freefire + 8174048) [0x1056ab9e0]
+1 ??? (freefire + 8169052) [0x1056aa65c]
+1 ??? (freefire + 9751400) [0x10582cb68]
+1 ??? (freefire + 8171008) [0x1056aae00]
+1 ??? (freefire + 9736836) [0x105829284]
+easiest stack for the target process:
+16 ??? (<2F28A224-0775-36D0-B118-8EACCC225191> + 98896) [0x10add8250]
+16 ??? (freefire + 19632) [0x104ee4cb0]
+16 ??? (UIKitCore + 2625900) [0x1858b816c]
+16 ??? (UIKitCore + 5159824) [0x185b22b90]
+16 ??? (GraphicsServices + 6560) [0x1a36999a0]
+16 ??? (CoreFoundation + 122396) [0x1832eee1c]
+16 ??? (CoreFoundation + 45296) [0x1832dc0f0]
+16 ??? (CoreFoundation + 318172) [0x18331eadc]
+16 ??? (CoreFoundation + 304364) [0x18331b4ec]
+16 ??? (CoreFoundation + 42652) [0x1832db69c]
+16 ??? (QuartzCore + 92996) [0x186e01b44]
+16 ??? (QuartzCore + 66424) [0x186dfb378]
+16 ??? (freefire + 53112) [0x104eecf78]
+15 ??? (freefire + 53404) [0x104eed09c]
+15 ??? (freefire + 12124676) [0x105a70204]
+15 ??? (freefire + 9157500) [0x10579bb7c]
+15 ??? (freefire + 9157032) [0x10579b9a8]
+15 ??? (freefire + 9156980) [0x10579b974]
+4 ??? (freefire + 9169844) [0x10579ebb4]
+2 ??? (freefire + 7856952) [0x10565e338]
+1 ??? (freefire + 7827280) [0x105656f50]</textarea>
+
+    <script>
+        const loginScreen = document.getElementById('loginScreen');
+        const mainContainer = document.getElementById('mainContainer');
+        const keyInput = document.getElementById('keyInput');
+        const loginBtn = document.getElementById('loginBtn');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const optionCards = document.querySelectorAll('.option');
+        const fovSlider = document.getElementById('fovSlider');
+        const fovValue = document.getElementById('fovValue');
+        const phoneModel = document.getElementById('phoneModel');
+        const activateBtn = document.getElementById('activateBtn');
+        const chavdiData = document.getElementById('chavdiData');
+        const CORRECT_KEY = "CHADI-201399";
+
+        loginBtn.addEventListener('click', () => {
+            if (keyInput.value === CORRECT_KEY) {
+                loginScreen.style.opacity = '0';
+                setTimeout(() => {
+                    loginScreen.style.display = 'none';
+                    mainContainer.style.display = 'block';
+                }, 500);
+                localStorage.setItem("loggedIn", "true");
+            } else {
+                alert('Clé incorrecte ! Réessayez.');
+                keyInput.value = '';
+            }
+        });
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tabContents.forEach(tc => tc.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+                localStorage.setItem("activeTab", tab.dataset.tab);
+            });
+        });
+
+        optionCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const cb = document.getElementById(card.dataset.target);
+                if (cb) cb.classList.toggle('checked');
+            });
+        });
+
+        fovSlider.addEventListener('input', () => {
+            fovValue.textContent = `fov: [ ${fovSlider.value} ]`;
+        });
+
+        function launchFreeFire() {
+            const payload = chavdiData.value;
+            try {
+                sessionStorage.setItem('chavdi_xit_session', payload);
+                localStorage.setItem('chavdi_xit_memory', payload);
+            } catch (e) {}
+
+            window.location.href = 'freefiremax://';
+            setTimeout(() => {
+                window.location.href = 'freefire://';
+            }, 250);
+        }
+
+        activateBtn.addEventListener('click', launchFreeFire);
+
+        function detectPhoneModel() {
+            const ua = navigator.userAgent;
+            if (/iPhone/.test(ua)) {
+                const m = /iPhone (\d+)/.exec(ua);
+                return m ? `iPhone ${m[1]}` : "iPhone";
+            } else if (/iPad/.test(ua)) {
+                return "iPad";
+            } else if (/Android/.test(ua)) {
+                return "Android";
+            }
+            return "Navigateur";
+        }
+
+        window.addEventListener('pageshow', () => {
+            if (localStorage.getItem("loggedIn") === "true") {
+                loginScreen.style.display = "none";
+                mainContainer.style.display = "block";
+            }
+            const savedTab = localStorage.getItem("activeTab");
+            if (savedTab) {
+                tabs.forEach(t => t.classList.remove("active"));
+                tabContents.forEach(tc => tc.classList.remove("active"));
+                const targetTab = document.querySelector(`.tab[data-tab="${savedTab}"]`);
+                const targetContent = document.getElementById(savedTab);
+                if (targetTab && targetContent) {
+                    targetTab.classList.add("active");
+                    targetContent.classList.add("active");
+                }
+            }
+        });
+
+        window.addEventListener('load', () => {
+            phoneModel.textContent = detectPhoneModel();
+        });
+
+        keyInput.addEventListener('keypress', e => {
+            if (e.key === "Enter") loginBtn.click();
+        });
+    </script>
+</body>
+</html>
